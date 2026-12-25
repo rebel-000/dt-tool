@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<language id="dt-tool-dts" name="Device Tree Source" version="2.0" _section="Source">
+  <metadata>
+    <property name="globs">*.dts;*.dtsi;*.dtso</property>
+    <property name="line-comment-start">//</property>
+    <property name="block-comment-start">/*</property>
+    <property name="block-comment-end">*/</property>
+  </metadata>
+  <styles>
+    <style id="comment" name="Comment" map-to="def:comment"/>
+    <style id="string" name="String" map-to="def:string"/>
+    <style id="preprocessor" name="Preprocessor" map-to="def:preprocessor"/>
+    <style id="keyword" name="Directive" map-to="def:keyword"/>
+    <style id="reference" name="Reference" map-to="def:identifier"/>
+    <style id="label" name="Label" map-to="def:type"/>
+    <style id="number" name="Number" map-to="def:number"/>
+    <style id="constant" name="Macro" map-to="def:constant"/>
+  </styles>
+  <definitions>
+    <context id="dt-tool-dts" class="no-spell-check">
+      <include>
+        <context id="line-comment" style-ref="comment" end-at-line-end="true">
+          <start>//</start>
+        </context>
+        <context id="block-comment" style-ref="comment">
+          <start>/\*</start>
+          <end>\*/</end>
+        </context>
+        <context id="string" style-ref="string">
+          <start>"</start>
+          <end>"</end>
+          <include>
+            <context id="escape"><match>\\.</match></context>
+          </include>
+        </context>
+        <context id="preprocessor" style-ref="preprocessor">
+          <match>^\s*#\s*(include|define|undef|ifdef|ifndef|if|elif|else|endif|error|pragma)(?![\w,.+-])</match>
+        </context>
+        <context id="keyword" style-ref="keyword">
+          <match>/(dts-v1|plugin|include|memreserve|bits|incbin|delete-node|delete-property|omit-if-no-ref)/</match>
+        </context>
+        <context id="reference" style-ref="reference">
+          <match>&amp;(\w+|\{[^}]*\})</match>
+        </context>
+        <context id="label" style-ref="label">
+          <match>\b[A-Za-z_]\w*(?=\s*:)</match>
+        </context>
+        <context id="constant" style-ref="constant">
+          <match>(?&lt;![\w,.#@-])[A-Z][A-Z0-9_]{2,}(?![\w,.@-])</match>
+        </context>
+        <context id="number" style-ref="number">
+          <match>(?&lt;![\w,.@-])(0[xX][0-9a-fA-F]+|[0-9]+)\b(?![,.-]\w)</match>
+        </context>
+      </include>
+    </context>
+  </definitions>
+</language>

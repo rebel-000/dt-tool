@@ -1,0 +1,197 @@
+/dts-v1/;
+
+/ {
+	model = "Sample Board";
+	compatible = "vendor,sample-board", "vendor,soc";
+	#address-cells = <2>;
+	#size-cells = <2>;
+
+	chosen {
+		bootargs = "console=ttyS0,115200";
+		stdout-path = &uart0;
+	};
+
+	memory@80000000 {
+		device_type = "memory";
+		reg = <0x0 0x80000000 0x0 0x40000000>;
+	};
+
+	cpus {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		cpu0: cpu@0 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a53";
+			reg = <0>;
+			clock-frequency = <1200000000>;
+			operating-points-v2 = <&cpu_opp_table>;
+		};
+
+		cpu1: cpu@1 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a53";
+			reg = <1>;
+			clock-frequency = <1200000000>;
+			operating-points-v2 = <&cpu_opp_table>;
+		};
+	};
+
+	cpu_opp_table: opp-table {
+		compatible = "operating-points-v2";
+		opp-shared;
+
+		opp-600mhz {
+			opp-hz = /bits/ 64 <600000000>;
+			opp-microvolt = <900000>;
+		};
+
+		opp-1200mhz {
+			opp-hz = /bits/ 64 <1200000000>;
+			opp-microvolt = <1100000>;
+		};
+	};
+
+	soc {
+		compatible = "simple-bus";
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+
+		gic: interrupt-controller@10000000 {
+			compatible = "arm,gic-400";
+			#interrupt-cells = <3>;
+			interrupt-controller;
+			reg = <0x0 0x10000000 0x0 0x1000>,
+			      <0x0 0x10010000 0x0 0x1000>;
+		};
+
+		uart0: serial@20000000 {
+			compatible = "vendor,uart";
+			reg = <0x0 0x20000000 0x0 0x100>;
+			interrupts = <0 10 4>;
+			interrupt-parent = <&gic>;
+			clocks = <&clk_uart>;
+			status = "disabled";
+		};
+
+		uart1: serial@20001000 {
+			compatible = "vendor,uart";
+			reg = <0x0 0x20001000 0x0 0x100>;
+			interrupts = <0 11 4>;
+			interrupt-parent = <&gic>;
+			clocks = <&clk_uart>;
+			status = "disabled";
+		};
+
+		i2c0: i2c@30000000 {
+			compatible = "vendor,i2c";
+			reg = <0x0 0x30000000 0x0 0x100>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			clocks = <&clk_i2c>;
+			status = "disabled";
+
+			temp_sensor: sensor@48 {
+				compatible = "ti,tmp102";
+				reg = <0x48>;
+			};
+		};
+
+		spi0: spi@40000000 {
+			compatible = "vendor,spi";
+			reg = <0x0 0x40000000 0x0 0x100>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			clocks = <&clk_spi>;
+			status = "disabled";
+
+			flash@0 {
+				compatible = "jedec,spi-nor";
+				reg = <0>;
+				spi-max-frequency = <50000000>;
+			};
+		};
+
+		clocks {
+			clk_uart: clk-uart {
+				compatible = "fixed-clock";
+				#clock-cells = <0>;
+				clock-frequency = <48000000>;
+			};
+
+			clk_i2c: clk-i2c {
+				compatible = "fixed-clock";
+				#clock-cells = <0>;
+				clock-frequency = <24000000>;
+			};
+
+			clk_spi: clk-spi {
+				compatible = "fixed-clock";
+				#clock-cells = <0>;
+				clock-frequency = <100000000>;
+			};
+		};
+
+		gpio0: gpio@50000000 {
+			compatible = "vendor,gpio";
+			reg = <0x0 0x50000000 0x0 0x100>;
+			gpio-controller;
+			#gpio-cells = <2>;
+			interrupt-controller;
+			#interrupt-cells = <2>;
+		};
+
+		pinctrl: pin-controller@60000000 {
+			compatible = "vendor,pinctrl";
+			reg = <0x0 0x60000000 0x0 0x1000>;
+
+			uart0_pins: uart0-pins {
+				pins = "PA0", "PA1";
+				function = "uart0";
+			};
+
+			i2c0_pins: i2c0-pins {
+				pins = "PB0", "PB1";
+				function = "i2c0";
+			};
+		};
+	};
+};
+
+/* Board-level overrides (simulating a second layer / overlay) */
+
+/ {
+	model = "Sample Board Rev B";
+};
+
+&uart0 {
+	status = "okay";
+	pinctrl-names = "default";
+	pinctrl-0 = <&uart0_pins>;
+};
+
+&i2c0 {
+	status = "okay";
+	pinctrl-names = "default";
+	pinctrl-0 = <&i2c0_pins>;
+	clock-frequency = <400000>;
+
+	/delete-node/ sensor@48;
+
+	accel@1d {
+		compatible = "nxp,fxos8700";
+		reg = <0x1d>;
+		interrupt-parent = <&gpio0>;
+		interrupts = <5 2>;
+	};
+};
+
+&uart1 {
+	/delete-property/ clocks;
+	status = "okay";
+};
+
+&cpu0 {
+	clock-frequency = <1500000000>;
+};

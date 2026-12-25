@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local only: kernel sources to try the tool on, and the previous version
+/dts/
+/old/
+
+# Packaging
+/build/
+/dist/
+/out/
+*.egg-info/
+
+# Tools and editors
+.ruff_cache/
+.idea/
+.vscode/
+*~
+*.swp

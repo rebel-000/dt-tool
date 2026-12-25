@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=77"]      # for the license fields
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dt-tool"
+description = "View, edit and compare device tree sources"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dynamic = ["version"]
+# GTK 4, libadwaita and GtkSourceView 5 must come from the system. PyGObject
+# usually does too; a virtual environment only sees it with --system-site-packages.
+dependencies = ["PyGObject>=3.50"]
+classifiers = [
+    "Environment :: X11 Applications :: GTK",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Embedded Systems",
+]
+
+[project.scripts]
+dt-tool = "dttool.app:main"
+
+[tool.setuptools]
+packages = ["dttool"]
+
+[tool.setuptools.package-data]
+dttool = ["data/**/*"]
+
+[tool.setuptools.dynamic]
+version = { attr = "dttool.__version__" }
