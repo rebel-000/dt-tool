@@ -4,6 +4,10 @@ A native GTK editor for device tree sources (`.dts`, `.dtsi`, overlays). It show
 the final tree together with where every value came from and what it replaced,
 edits it in place, draws what is connected to what, and compares two trees.
 
+![A board with two overlays: layers and tree, connection graph, properties, history and source](docs/open.png)
+
+![Two boards compared: differing values side by side, common values once](docs/compare.png)
+
 ```bash
 ./dt-tool                                  # start with an empty tab
 ./dt-tool board.dts

@@ -313,14 +313,12 @@ class NodePanel(Gtk.Box):
         self._show_value(cell, row.right, self._right)
 
     def _bind_pair(self, row: _PropertyRow, box: Gtk.Box) -> None:
-        """One centred value when both sides agree, otherwise two halves."""
+        """One value across when both sides agree, otherwise two halves."""
         left = box.get_first_child()
         right = left.get_next_sibling()
         same = row.status == "unchanged"
         self._show_value(left, row.left, self._left)
         right.set_visible(not same)
-        for label in (left.label, left.note):
-            label.set_halign(Gtk.Align.CENTER if same else Gtk.Align.FILL)
         if not same:
             self._show_value(right, row.right, self._right)
 

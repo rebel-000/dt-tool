@@ -105,14 +105,32 @@ class SourcePane(Gtk.Box):
         buffer.remove_source_marks(*buffer.get_bounds(), "target")
         mark = buffer.create_source_mark(None, "target", start)
         self._scroll_to(self._view, mark)
-        # A new view is laid out in idle time, which can still move the line;
-        # go there again once that has finished.
-        GLib.idle_add(self._scroll_to, self._view, mark, priority=GLib.PRIORITY_LOW)
 
-    def _scroll_to(self, view: GtkSource.View, mark: GtkSource.Mark) -> bool:
-        if view is self._view and not mark.get_deleted():
+    def _scroll_to(self, view: GtkSource.View, mark: GtkSource.Mark) -> None:
+        """Bring a line into view, waiting for a new view to be laid out.
+
+        Until then there is nothing to scroll, and while line heights are still
+        being worked out the line can move again. So repeat until it stays put.
+        """
+        deadline, last = GLib.get_monotonic_time() + 500_000, None      # half a second
+
+        def attempt(*_args) -> bool:
+            nonlocal last
+            if view is not self._view or mark.get_deleted():
+                return GLib.SOURCE_REMOVE
+            if view.get_height() <= 1:
+                return GLib.SOURCE_CONTINUE
+            line = view.get_iter_location(view.get_buffer().get_iter_at_mark(mark))
+            shown = view.get_visible_rect()
+            position = line.y - shown.y
+            settled = position == last and 0 <= position <= shown.height - line.height
+            last = position
+            if settled or GLib.get_monotonic_time() > deadline:
+                return GLib.SOURCE_REMOVE
             view.scroll_to_mark(mark, 0.0, True, 0.0, 0.35)
-        return GLib.SOURCE_REMOVE
+            return GLib.SOURCE_CONTINUE
+
+        view.add_tick_callback(attempt)
 
     @staticmethod
     def _new_view(buffer: GtkSource.Buffer) -> GtkSource.View:
